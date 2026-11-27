@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تحديث حاسبة الإضافي</title>
+<style>body{font-family:Tahoma,Arial,sans-serif;background:#0A0C14;color:#F3F4FA;margin:0;padding:20px;line-height:1.9}
+.b{background:#12151F;border:1px solid #262B3D;border-radius:16px;padding:14px;margin:12px 0}
+button{width:100%;min-height:54px;border:0;border-radius:14px;background:linear-gradient(135deg,#6C5CFF,#A24DFF);color:#fff;font-size:17px;font-weight:700;font-family:inherit}
+.ok{color:#3DDC97}.bad{color:#FF6B7A}</style></head><body>
+<h2>تحديث حاسبة الإضافي</h2>
+<div class="b" id="info">بنفحص...</div>
+<button id="go">حدّث التطبيق دلوقتي</button>
+<p style="font-size:13px;opacity:.75">الزرار بيمسح الكاش القديم بس. سجلاتك وبياناتك مش بتتمسح.</p>
+<script>
+var V="2026-11-27b";
+function show(h){document.getElementById("info").innerHTML=h}
+async function check(){
+  var out=[];
+  try{var r=await fetch("index.html?c="+Date.now(),{cache:"no-store"});var t=await r.text();
+    out.push("النسخة على الموقع: "+(t.indexOf(V)>-1?'<span class=ok>الجديدة ('+V+')</span>':'<span class=bad>قديمة</span>'));}catch(e){out.push("<span class=bad>مفيش اتصال بالموقع</span>")}
+  try{var rs=await navigator.serviceWorker.getRegistrations();out.push("عمال تخزين قديمة: "+rs.length);}catch(e){}
+  try{var ks=await caches.keys();out.push("كاشات: "+(ks.join(", ")||"لا شيء"));}catch(e){}
+  try{out.push("سجلاتك محفوظة: "+(localStorage.getItem("workcalc-state-v1")?"<span class=ok>أيوه</span>":"مفيش بيانات على الرابط ده"));}catch(e){}
+  show(out.join("<br>"));
+}
+document.getElementById("go").onclick=async function(){
+  this.textContent="جاري التحديث...";
+  try{var rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(function(r){return r.unregister()}));}catch(e){}
+  try{var ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k)}));}catch(e){}
+  try{localStorage.removeItem("wc-app-version")}catch(e){}
+  location.replace("index.html?u="+Date.now());
+};
+check();
+</script></body></html>
